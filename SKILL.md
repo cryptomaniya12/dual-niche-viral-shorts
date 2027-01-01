@@ -1,6 +1,6 @@
 ---
 name: dual-niche-viral-shorts
-description: Research viral topics, source 1080p HD clips, and assemble beat-synced 9:16 YouTube Shorts / Instagram Reels / Facebook Reels for two niches: (1) Chinese / C-Drama Stars (High Volume — Jade Starlight) and (2) US / Hollywood / Netflix Stars (High RPM Tier-1 — Holly Starlight). Use whenever the user asks for topic ideas, channel strategy, or wants to create a Short/Reel for "chinese", "cdrama", "us", "hollywood", "netflix", or "viral shorts".
+description: Research viral topics, source 1080p HD clips, and assemble beat-synced 9:16 YouTube Shorts / Instagram Reels / Facebook Reels for two niches: (1) Chinese / C-Drama Stars (High Volume — Jade Starlight) and (2) US / Hollywood / Netflix Stars (High RPM Tier-1 — Holly Starlight). Use whenever the user asks for topic ideas, channel strategy, or wants to create or recreate a Short/Reel for "chinese", "cdrama", "us", "hollywood", "netflix", "instagram reel", or "viral shorts".
 ---
 
 # Dual-Niche Viral Shorts & Reels Production Skill
@@ -120,14 +120,18 @@ Instead of writing new Python scripts from scratch for every Short, ALWAYS run t
 
 1. **Check Pre-Cached BGM First (`0s` audio prep):**
    - Look in `c:\Users\BRAJESH\Downloads\gaun ghaw\bgm library\bgm_catalog.json` (`broken_angel.m4a`, `senorita.m4a`, `dandelions.m4a`, `blinding_lights.m4a`, `love_story.m4a`) before downloading audio.
-2. **Parallel Search, Download & Fast Contact Sheets (`yt_fetch.py`):**
-   - Search: `python <skill>/scripts/yt_fetch.py --search "query1" "query2" --per-query 6`
-   - Download & auto-sheet (4 workers, 120s per-video timeout, 1.5s keyframe-seek sheets):
+2. **1-Command Reference Analyzer, Multi-Source Search & Fast Contact Sheets (`yt_fetch.py`):**
+   - Analyze any **YouTube Short OR public Instagram Reel** URL (downloads `ref.mp4`, runs `ffprobe`, detects scene cut timestamps, builds `ref_sheet.jpg`):
+     `python <skill>/scripts/yt_fetch.py --analyze-ref "<URL>" --out-dir <scratch>/<project>`
+   - Search YouTube or Bilibili (sorted by `view_count` descending; supports `--source bilibili` with zero login for clean C-Drama BTS clips):
+     `python <skill>/scripts/yt_fetch.py --search "query1" "query2" --per-query 6`
+     `python <skill>/scripts/yt_fetch.py --source bilibili --search "Zhao Lusi" --per-query 6`
+   - Download & auto-sheet (accepts YouTube IDs, Bilibili BV IDs, or full YouTube/Instagram/Bilibili URLs; 4 workers, 120s timeout):
      `python <skill>/scripts/yt_fetch.py --download-manifest manifest.json --out-dir <scratch>/<project> --workers 4`
 3. **Write `plan.json` & Pre-Verify All `9:16` Crops (`crop_check.py`):**
    - `python <skill>/scripts/crop_check.py --plan <scratch>/<project>/plan.json --out-dir <scratch>/<project>/crop_check`
    - Inspect `verify_1.jpg` / `verify_2.jpg` with `read_file` before rendering.
 4. **Render With Hash-Cached Parallel Segments (`render_short.py`):**
    - `python <skill>/scripts/render_short.py --plan <scratch>/<project>/plan.json --work-dir <scratch>/<project>/build --workers 3`
-   - Supports `"style": "sumit"` (white rounded hook pill + floating white/yellow stroked text) and `"style": "couple_profile"` (flags, zodiacs, rings, side-by-side stats), plus `"mode": "single"` and `"mode": "split"` (1080x960 Top/Bottom `vstack`).
+   - Supports `"style": "sumit"` (white rounded hook pill + floating white/yellow stroked text) and `"style": "couple_profile"` (flags, zodiacs, rings, side-by-side stats), `"mode": "single"` and `"mode": "split"` (1080x960 Top/Bottom `vstack`), plus optional `"zoom": "in"|"out"` (smooth 1.0->1.045 Ken Burns scale) and `"beat_flash": true` (0.18s chorus-drop light flash).
    - Re-running after editing 1–2 cuts reuses all unchanged `seg_XX_<hash>.mp4` files automatically in `<15s`.
