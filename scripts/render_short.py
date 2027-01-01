@@ -190,6 +190,26 @@ def render_segment(task):
     mode = cut.get('mode', 'single')
     out_dur = float(cut['out_dur'])
 
+    fx_parts = []
+    zoom = cut.get('zoom')
+    if zoom == 'in':
+        fx_parts.append(
+            f"setpts=PTS-STARTPTS,scale=eval=frame:w='2*trunc(1080*(1+0.045*t/{out_dur:.3f})/2)':h=-2:flags=lanczos,"
+            f"crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+        )
+    elif zoom == 'out':
+        fx_parts.append(
+            f"setpts=PTS-STARTPTS,scale=eval=frame:w='2*trunc(1080*(1+0.045*(1-t/{out_dur:.3f}))/2)':h=-2:flags=lanczos,"
+            f"crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+        )
+
+    fx_parts.append("eq=contrast=1.06:saturation=1.08,unsharp=5:5:0.4:5:5:0.0")
+    bf = cut.get('beat_flash')
+    if bf:
+        fd = 0.18 if bf is True else float(bf)
+        fx_parts.append(f"eq=brightness='if(lt(t,{fd:.3f}),0.22*(1-t/{fd:.3f}),0)':eval=frame")
+    polish_chain = ",".join(fx_parts)
+
     if mode == 'single':
         src = cut['src']
         ss = float(cut['ss'])
@@ -199,7 +219,7 @@ def render_segment(task):
         pts = f"setpts={ratio:.6f}*PTS," if abs(ratio - 1.0) > 0.005 else ""
         fc = (
             f"[0:v]{crop_f},scale=1080:1920:flags=lanczos,{pts}fps=30,setsar=1,"
-            f"eq=contrast=1.06:saturation=1.08,unsharp=5:5:0.4:5:5:0.0[v];"
+            f"{polish_chain}[v];"
             f"[v][1:v]overlay=0:0:format=auto,format=yuv420p[out]"
         )
         cmd = [
@@ -217,7 +237,7 @@ def render_segment(task):
         fc = (
             f"[0:v]{top['crop']},scale=1080:960:flags=lanczos,{pts1}fps=30,setsar=1[top];"
             f"[1:v]{bot['crop']},scale=1080:960:flags=lanczos,{pts2}fps=30,setsar=1[bot];"
-            f"[top][bot]vstack=inputs=2,eq=contrast=1.06:saturation=1.08,unsharp=5:5:0.4:5:5:0.0[v];"
+            f"[top][bot]vstack=inputs=2,{polish_chain}[v];"
             f"[v][2:v]overlay=0:0:format=auto,format=yuv420p[out]"
         )
         cmd = [
